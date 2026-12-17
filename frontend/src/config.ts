@@ -73,6 +73,19 @@ export const LOG_RPC_URL = "https://bsc-testnet-rpc.publicnode.com";
 /** How far back the Observer event scan looks (blocks, chunked). */
 export const LOG_SCAN_BLOCKS = 60_000n;
 
+/**
+ * tBNB faucets (gas money — separate from the in-app USDCMock test-USDC
+ * faucet below). Official BNB Chain faucet first; alternatives as listed in
+ * BNB Chain docs: https://docs.bnbchain.org/bnb-smart-chain/developers/faucet/
+ * Official faucet: 0.3 tBNB/day, receiving wallet must hold >= 0.002 BNB
+ * on BSC mainnet.
+ */
+export const TBNB_FAUCETS = [
+  { label: "Official BNB Chain faucet ↗", url: "https://www.bnbchain.org/en/testnet-faucet", primary: true },
+  { label: "QuickNode ↗", url: "https://faucet.quicknode.com/binance-smart-chain/bnb-testnet", primary: false },
+  { label: "Chainstack ↗", url: "https://faucet.chainstack.com/bnb-testnet-faucet", primary: false },
+] as const;
+
 export const explorerTx = (hash: string) => `${CHAIN.explorerUrl}/tx/${hash}`;
 export const explorerAddress = (addr: string) =>
   `${CHAIN.explorerUrl}/address/${addr}`;

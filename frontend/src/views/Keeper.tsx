@@ -69,7 +69,7 @@ export default function Keeper() {
   return (
     <div className="view">
       <Card title="Keeper check"
-        sub="Anyone can relay a signed oracle price. The comparison happens inside FHE — you never see the trigger, the size, or even whether it fired.">
+        sub="The keeper is the checker: submit the current public price, and Ghostline compares it against the sealed exit level inside the locked box. You never see the level, the amount, or even whether it fired — that silence protects the trader.">
         {loadErr && <p className="err">{loadErr}</p>}
         {orders === null && !loadErr && <Empty>Loading orders from chain…</Empty>}
         {orders?.length === 0 && <Empty>No orders on-chain yet. Create one in the Trader view first.</Empty>}

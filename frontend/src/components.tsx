@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { explorerTx } from "./config";
+import { explorerTx, TBNB_FAUCETS } from "./config";
 import { shortAddr } from "./format";
 import { useWallet } from "./wallet";
 
@@ -32,6 +32,37 @@ export function Card({ title, children, sub }: { title: string; sub?: string; ch
       {sub && <p className="sub">{sub}</p>}
       {children}
     </section>
+  );
+}
+
+/** tBNB = gas. Distinct from the in-app USDCMock mint (test trading funds). */
+export function FaucetLinks() {
+  const [primary, ...alts] = TBNB_FAUCETS;
+  return (
+    <>
+      <div className="row">
+        <a className="btn primary" href={primary.url} target="_blank" rel="noopener noreferrer">
+          Get tBNB — {primary.label}
+        </a>
+      </div>
+      <p className="hint">
+        Alternatives:{" "}
+        {alts.map((f, i) => (
+          <span key={f.url}>
+            {i > 0 && " · "}
+            <a href={f.url} target="_blank" rel="noopener noreferrer">{f.label}</a>
+          </span>
+        ))}
+      </p>
+      <p className="hint">
+        A faucet is a free tap for fake money. The official one gives
+        0.3 tBNB per day, but only to wallets holding at least 0.002 real
+        BNB — if it refuses you, try the alternatives above. tBNB only pays
+        the small action fees ("gas"); your pretend trading money comes
+        from the test-USDC tap in the next step. You should see the tBNB
+        arrive in your wallet within a minute.
+      </p>
+    </>
   );
 }
 

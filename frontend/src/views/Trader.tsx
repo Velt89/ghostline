@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { publicClient } from "../chain";
 import { TOKEN_ADDRESS, TOKEN_SYMBOL, TRIGGER_ADDRESS, UNDERLYING_ADDRESS, UNDERLYING_SYMBOL } from "../config";
 import { confidentialTokenAbi, ghostlineAbi, underlyingAbi, type Direction } from "../abi";
-import { Card, ConnectGate, Empty, TxStatus, type TxState } from "../components";
+import { Card, ConnectGate, Empty, FaucetLinks, TxStatus, type TxState } from "../components";
 import { decryptOrderForOwner, decryptTokenBalance, encryptOrderInputs, publicDecryptFired, type DecryptedOrder } from "../fhe";
 import { errMsg, formatPrice, formatToken, parsePrice, parseToken, shortHandle } from "../format";
 import { fetchAllOrders, fetchHandles, type OrderMeta } from "../orders";
@@ -205,8 +205,13 @@ export default function Trader() {
 
   return (
     <div className="view">
-      <Card title={`Fund escrow (${TOKEN_SYMBOL})`}
-        sub={`Mint mock ${UNDERLYING_SYMBOL} from the public faucet, approve the exact amount, and wrap it into a confidential balance. Fund before creating an order — escrow is all-or-nothing.`}>
+      <Card title="Step 0 · Need gas? Get tBNB"
+        sub="New here? Every action on this practice network costs a tiny fee paid in tBNB — fake money from a free tap (a faucet). Grab some first; 0.01 is plenty and it costs nothing real.">
+        <FaucetLinks />
+      </Card>
+
+      <Card title={`Step 1 · Fund escrow (${TOKEN_SYMBOL})`}
+        sub={`Get pretend trading money: mint fake US dollars from the in-app test-USDC tap, approve the exact amount, then wrap them — turn them into private cUSDC nobody can read. You should see three wallet confirmations. Do this before creating an order.`}>
         <ConnectGate action="fund your escrow">
           <label className="field">
             <span>Amount ({UNDERLYING_SYMBOL} → {TOKEN_SYMBOL})</span>
@@ -228,8 +233,8 @@ export default function Trader() {
         </ConnectGate>
       </Card>
 
-      <Card title="New hidden order"
-        sub="Trigger, size and direction are encrypted in your browser. On-chain there are only ciphertext handles — keepers and observers never see your levels.">
+      <Card title="Step 2 · New hidden order"
+        sub="Set your exit price and amount. They are sealed (locked) in your browser before anything is sent — checkers and watchers never see your levels, or even whether it is a stop-loss or take-profit.">
         <ConnectGate action="create an order">
           <div className="seg" role="tablist" aria-label="Direction">
             <button className={direction === "stop-loss" ? "on" : ""}
@@ -271,8 +276,8 @@ export default function Trader() {
             </button>
           </div>
           <p className="hint">
-            Step 1 calls <code>setOperator</code> on {TOKEN_SYMBOL} — exact contract,
-            expiring with your order window, never unlimited.
+            Button 1 calls <code>setOperator</code> on {TOKEN_SYMBOL} — exact contract,
+            expiring with your order window, never unlimited. If it expires before you create the order, just tap it again.
             {operatorOk === false && " Not authorized yet."}
             {operatorOk === true && " Operator rights are active."}
           </p>
@@ -280,7 +285,7 @@ export default function Trader() {
         </ConnectGate>
       </Card>
 
-      <Card title="My orders" sub="Public metadata only, until you decrypt. Only your wallet can decrypt — the ACL rejects everyone else.">
+      <Card title="My orders" sub="Your orders, with price and amount hidden. Tap Decrypt to open your own locked box — only your wallet can; everyone else is refused.">
         <ConnectGate action="see your orders">
           {ordersErr && <p className="err">{ordersErr}</p>}
           {orders === null && !ordersErr && <Empty>Loading orders from chain…</Empty>}
