@@ -1,0 +1,196 @@
+{
+  "chainId": 97,
+  "rpc": "https://bsc-testnet.bnbchain.org",
+  "explorer": "https://testnet.bscscan.com",
+  "deployer": "0xFc3197259a1Eb802BfBB23547BE9990fe0514FB0",
+  "demoOracleSigner": "0x150d39d6668087bedd324524c7215d1b7ef5e53A",
+  "token": "0xbD875FBC6048461f703691793049Da082CeF9e78",
+  "tokenSymbol": "cUSDCMock (real ERC-7984, BSC testnet)",
+  "underlying": "0xF468c93b4F9c5Fc72698d0674B7C5c61ceD124DC",
+  "trigger": "0xfa01a74c4d4030404c00dbd5305527347667b880",
+  "txs": {
+    "deployTriggerV2": {
+      "hash": "0xcfe3bd3591ba4b1aead3ed71d59eda5e58e686ba57bdd25455d0437a735de965",
+      "explorer": "https://testnet.bscscan.com/tx/0xcfe3bd3591ba4b1aead3ed71d59eda5e58e686ba57bdd25455d0437a735de965",
+      "gasUsed": "2183728",
+      "logs": 0,
+      "status": "success",
+      "block": "148939041"
+    },
+    "mintUSDCMock": {
+      "hash": "0x7f504355df5fbe650dd34c2869eae4bb514fec8747cd800f6fc61834ed5ccf60",
+      "explorer": "https://testnet.bscscan.com/tx/0x7f504355df5fbe650dd34c2869eae4bb514fec8747cd800f6fc61834ed5ccf60",
+      "gasUsed": "52575",
+      "logs": 1,
+      "status": "success",
+      "block": "148939057"
+    },
+    "approveUSDCMockExact": {
+      "hash": "0xe7eea3a042acde760948aff2ff06cca3baaf2b84ce60e6a09c44c4c0a717c98e",
+      "explorer": "https://testnet.bscscan.com/tx/0xe7eea3a042acde760948aff2ff06cca3baaf2b84ce60e6a09c44c4c0a717c98e",
+      "gasUsed": "46892",
+      "logs": 1,
+      "status": "success",
+      "block": "148939073"
+    },
+    "wrapToCUSDC": {
+      "hash": "0x156c4119e0d750cb2c12cf5e24d9743062be6620dbe91772b89621cc5c6a7571",
+      "explorer": "https://testnet.bscscan.com/tx/0x156c4119e0d750cb2c12cf5e24d9743062be6620dbe91772b89621cc5c6a7571",
+      "gasUsed": "349560",
+      "logs": 15,
+      "status": "success",
+      "block": "148939090"
+    },
+    "setOperator": {
+      "hash": "0xe0944f7e9c2b68462550b219b76045194f99296cc4c81d50a145d3b757a49eb4",
+      "explorer": "https://testnet.bscscan.com/tx/0xe0944f7e9c2b68462550b219b76045194f99296cc4c81d50a145d3b757a49eb4",
+      "gasUsed": "51198",
+      "logs": 1,
+      "status": "success",
+      "block": "148939105"
+    },
+    "createSL_100_500": {
+      "hash": "0x9d966e4168783beeb2fd4b88a871abeaed21546b45dadb9524d6f1421ff2da1e",
+      "explorer": "https://testnet.bscscan.com/tx/0x9d966e4168783beeb2fd4b88a871abeaed21546b45dadb9524d6f1421ff2da1e",
+      "gasUsed": "1747955",
+      "logs": 50,
+      "status": "success",
+      "block": "148939244"
+    },
+    "createTP_200_300": {
+      "hash": "0xe6aaae10964c2b749e3411b90535d26511f19b042ac2d658d9dbf5cf819c6046",
+      "explorer": "https://testnet.bscscan.com/tx/0xe6aaae10964c2b749e3411b90535d26511f19b042ac2d658d9dbf5cf819c6046",
+      "gasUsed": "1722554",
+      "logs": 49,
+      "status": "success",
+      "block": "148939351"
+    },
+    "createCancel_50_200": {
+      "hash": "0x2b700b050b9792fd9a81f4c187ba51957420c6efda023da682ed9771c239d4f8",
+      "explorer": "https://testnet.bscscan.com/tx/0x2b700b050b9792fd9a81f4c187ba51957420c6efda023da682ed9771c239d4f8",
+      "gasUsed": "1722566",
+      "logs": 49,
+      "status": "success",
+      "block": "148939458"
+    },
+    "checkSL_150_nofire": {
+      "hash": "0x2c0ff9f5b09d553c950f1d457b30d1527234f3bec251167b7e684adbb0e90a03",
+      "explorer": "https://testnet.bscscan.com/tx/0x2c0ff9f5b09d553c950f1d457b30d1527234f3bec251167b7e684adbb0e90a03",
+      "gasUsed": "784344",
+      "logs": 32,
+      "status": "success",
+      "block": "148939472"
+    },
+    "checkSL_100_fire": {
+      "hash": "0x528b166f879656190686c121a1a6623201cce55520a149c3c17894df3c954658",
+      "explorer": "https://testnet.bscscan.com/tx/0x528b166f879656190686c121a1a6623201cce55520a149c3c17894df3c954658",
+      "gasUsed": "784351",
+      "logs": 32,
+      "status": "success",
+      "block": "148939488"
+    },
+    "checkSL_80_norefire": {
+      "hash": "0x6c7a332c34d597635462590651b61dc18ca7e855031a4b85d85796363882bb1a",
+      "explorer": "https://testnet.bscscan.com/tx/0x6c7a332c34d597635462590651b61dc18ca7e855031a4b85d85796363882bb1a",
+      "gasUsed": "784368",
+      "logs": 32,
+      "status": "success",
+      "block": "148939500"
+    },
+    "checkTP_150_nofire": {
+      "hash": "0xd7fef26b8b1388625f7d928e4bdd16acfa915149ea19abac2c0aa7a551e436d8",
+      "explorer": "https://testnet.bscscan.com/tx/0xd7fef26b8b1388625f7d928e4bdd16acfa915149ea19abac2c0aa7a551e436d8",
+      "gasUsed": "784351",
+      "logs": 32,
+      "status": "success",
+      "block": "148939514"
+    },
+    "checkTP_250_fire": {
+      "hash": "0xbfcb2795b1ad7ea0b3c22d63358f6eab4a47b61b152deb98a882e1fa0d193a12",
+      "explorer": "https://testnet.bscscan.com/tx/0xbfcb2795b1ad7ea0b3c22d63358f6eab4a47b61b152deb98a882e1fa0d193a12",
+      "gasUsed": "784368",
+      "logs": 32,
+      "status": "success",
+      "block": "148939528"
+    },
+    "cancelOrder_refund": {
+      "hash": "0x8354bda39d7db75d4c2b83b95bd7b65c18799c5e3d629c3833414f23a06df94b",
+      "explorer": "https://testnet.bscscan.com/tx/0x8354bda39d7db75d4c2b83b95bd7b65c18799c5e3d629c3833414f23a06df94b",
+      "gasUsed": "500417",
+      "logs": 20,
+      "status": "success",
+      "block": "148939542"
+    }
+  },
+  "checks": [
+    {
+      "label": "checkSL_150_nofire",
+      "orderId": "1",
+      "price": "150",
+      "timestamp": "1797482111",
+      "gasUsed": "784344",
+      "logs": 32
+    },
+    {
+      "label": "checkSL_100_fire",
+      "orderId": "1",
+      "price": "100",
+      "timestamp": "1797482119",
+      "gasUsed": "784351",
+      "logs": 32
+    },
+    {
+      "label": "checkSL_80_norefire",
+      "orderId": "1",
+      "price": "80",
+      "timestamp": "1797482126",
+      "gasUsed": "784368",
+      "logs": 32
+    },
+    {
+      "label": "checkTP_150_nofire",
+      "orderId": "2",
+      "price": "150",
+      "timestamp": "1797482133",
+      "gasUsed": "784351",
+      "logs": 32
+    },
+    {
+      "label": "checkTP_250_fire",
+      "orderId": "2",
+      "price": "250",
+      "timestamp": "1797482141",
+      "gasUsed": "784368",
+      "logs": 32
+    }
+  ],
+  "decrypted": {
+    "SL.triggerHandle": "100",
+    "SL.sizeHandle": "500",
+    "SL.directionHandle": "false",
+    "SL.activeHandle": "false",
+    "SL.everFiredHandle": "true",
+    "TP.triggerHandle": "200",
+    "TP.sizeHandle": "300",
+    "TP.directionHandle": "true",
+    "TP.activeHandle": "false",
+    "TP.everFiredHandle": "true",
+    "cancel.triggerHandle": "50",
+    "cancel.sizeHandle": "200",
+    "cancel.directionHandle": "false",
+    "cancel.activeHandle": "false",
+    "cancel.everFiredHandle": "false",
+    "ownerCUSDCBalance": "200000"
+  },
+  "startedAt": "2026-12-17T04:31:55.209Z",
+  "triggerExplorer": "https://testnet.bscscan.com/address/0xfa01a74c4d4030404c00dbd5305527347667b880",
+  "tBNBStart": "0.198281374",
+  "tBNBEnd": "0.1970514513",
+  "tBNBSpent": "0.0012299227",
+  "finishedAt": "2026-12-17T04:36:04.196Z",
+  "name": "Ghostline",
+  "tagline": "The stop-loss no one can hunt.",
+  "historical_note": "Canonical Ghostline deployment after 2026-12-17 rename. Pre-rename deployments (built as \"Hidden Trigger\") archived in deployment-v1-pre-rename.json / deployment-v2-pre-rename.json.",
+  "ghostline": "0xfa01a74c4d4030404c00dbd5305527347667b880",
+  "ghostlineExplorer": "https://testnet.bscscan.com/address/0xfa01a74c4d4030404c00dbd5305527347667b880"
+}

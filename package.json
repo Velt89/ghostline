@@ -1,0 +1,34 @@
+{
+  "name": "ghostline",
+  "version": "1.0.0",
+  "description": "Confidential stop-loss/take-profit on Zama Protocol (BSC testnet) \u2014 proof slice",
+  "main": "index.js",
+  "directories": {
+    "test": "test"
+  },
+  "scripts": {
+    "test": "hardhat test test/Ghostline.ts",
+    "build": "hardhat build",
+    "deployer": "node --experimental-strip-types scripts/make-deployer.ts",
+    "deploy:testnet": "node --experimental-strip-types scripts/deploy-bsc-testnet.ts",
+    "deploy:v2": "node --experimental-strip-types scripts/deploy-v2.ts"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "MIT",
+  "type": "module",
+  "devDependencies": {
+    "@fhevm/hardhat-plugin-v3": "^0.14.2",
+    "@fhevm/sdk": "^0.14.10",
+    "@nomicfoundation/hardhat-ignition": "^3.1.11",
+    "@nomicfoundation/hardhat-toolbox-viem": "^5.0.7",
+    "@types/node": "^22.20.8",
+    "hardhat": "^3.25.0",
+    "typescript": "^7.0.2",
+    "viem": "^2.58.13"
+  },
+  "dependencies": {
+    "@fhevm/solidity": "^0.14.9",
+    "@zama-fhe/sdk": "^3.9.2"
+  }
+}
