@@ -37,7 +37,7 @@ Fire and no-fire checks look identical on-chain. The keeper cannot tell
 which check fired. Neither can anyone watching the explorer — not the
 trigger, not the size, not even the fired bit.
 
-Demo: {{DEMO_URL}}
+Demo: https://ghostline-3ly.pages.dev
 Video: {{VIDEO_URL}}
 
 **4/**

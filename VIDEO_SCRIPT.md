@@ -15,7 +15,7 @@ match what is on screen; update every line if recorded values differ.
 
 ## Pre-recording setup (do all of this before pressing record)
 
-- [ ] Demo deployed and reachable at {{DEMO_URL}}; v2 contracts live on BSC
+- [ ] Demo deployed and reachable at https://ghostline-3ly.pages.dev; v2 contracts live on BSC
       testnet (chain 97): Ghostline
       `0xfa01a74c4d4030404c00dbd5305527347667b880`, cUSDCMock
       `0xbD875FBC6048461f703691793049Da082CeF9e78`.

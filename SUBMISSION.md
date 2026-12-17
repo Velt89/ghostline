@@ -239,7 +239,7 @@ everFired=false, owner cUSDCMock balance exactly 100,000. Local gates:
 - [ ] Title / tagline / track (above)
 - [ ] Description (above, placeholders filled)
 - [ ] Codebase repo: https://github.com/Velt89/ghostline (public; `.gitignore` verified — no keys)
-- [ ] Live demo: {{DEMO_URL}} (BSC testnet; pre-funded demo path verified
+- [ ] Live demo: https://ghostline-3ly.pages.dev (BSC testnet; pre-funded demo path verified
       in a fresh browser/wallet before submitting)
 - [ ] Demo video: {{VIDEO_URL}} (script in `VIDEO_SCRIPT.md`; continuous
       live screen recording in the product, no slides)

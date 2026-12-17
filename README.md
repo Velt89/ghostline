@@ -8,7 +8,7 @@ No mainnet deployment, no real funds.
 
 > Status: v2 full build is live and verified on BSC testnet — real
 > cUSDCMock escrow, signed-oracle checks, SL/TP/cancel/expiry (evidence in
-> [`PROOF.md`](PROOF.md) §8, txs in `deployment-v2.json`). Demo: {{DEMO_URL}}
+> [`PROOF.md`](PROOF.md) §8, txs in `deployment-v2.json`). Demo: https://ghostline-3ly.pages.dev
 
 ## The problem: a public stop is a stop-hunting map
 

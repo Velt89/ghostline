@@ -45,3 +45,13 @@ Remaining placeholders after unblock: `{{VIDEO_URL}}`, `{{X_THREAD_URL}}`,
 X handles/hashtags (unverified — user confirms before posting).
 Browser encrypt/decrypt from a real wallet not yet executed — first user
 demo run (dry-run before video recording).
+
+## Update 2026-12-17 — repo pushed, demo live on Cloudflare Pages
+
+Repo https://github.com/Velt89/ghostline pushed (commit 1cb4394).
+Vercel scope `velt4` remained blocked after reconnect; user picked
+Cloudflare Pages instead. Demo live: https://ghostline-3ly.pages.dev
+(Pages project `ghostline`, production deployment 53c6d409, direct
+upload of rebuilt dist with mock oracle env; verified HTTP 200, title,
+JS asset, contract address in bundle). {{DEMO_URL}} filled in
+README/SUBMISSION/X_THREAD/VIDEO_SCRIPT.
