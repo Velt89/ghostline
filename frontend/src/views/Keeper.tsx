@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { publicClient } from "../chain";
-import { ORACLE_SIGNER_ADDRESS, TRIGGER_ADDRESS } from "../config";
+import { TRIGGER_ADDRESS } from "../config";
 import { ghostlineAbi } from "../abi";
 import { Card, ConnectGate, Empty, TxStatus, type TxState } from "../components";
 import { errMsg, formatPrice, parsePrice, shortAddr } from "../format";
@@ -33,16 +33,16 @@ export default function Keeper() {
   const order = orders?.find((o) => o.id.toString() === selected);
 
   async function submitCheck(orderId: bigint, priceUnits: bigint, ts: bigint, sig: string) {
-    setTx({ phase: "working", label: `Submitting check for order #${orderId} at $${formatPrice(priceUnits)}…` });
+    setTx({ phase: "working", label: `Testing order #${orderId} against $${formatPrice(priceUnits)}…` });
     const hash = await (w.wallet as any).writeContract({
       address: TRIGGER_ADDRESS,
       abi: ghostlineAbi, functionName: "check",
       args: [orderId, priceUnits, ts, sig],
     });
-    setTx({ phase: "pending", label: "Check submitted — the contract compares in FHE; you learn nothing from the result", hash });
+    setTx({ phase: "pending", label: "Price submitted — Ghostline compares it inside the locked box; you learn nothing from the result", hash });
     const receipt = await publicClient.waitForTransactionReceipt({ hash });
-    if (receipt.status !== "success") throw new Error("Check reverted (bad signature, stale price, or expired order?).");
-    setTx({ phase: "done", label: "Check confirmed. Fire or no-fire, the transaction looks identical.", hash });
+    if (receipt.status !== "success") throw new Error("The check was refused — the price proof may be old, or the order expired.");
+    setTx({ phase: "done", label: "Check confirmed. Whether it fired or not, this looks exactly the same from outside.", hash });
     await refresh();
   }
 
@@ -51,7 +51,7 @@ export default function Keeper() {
     try {
       const priceUnits = parsePrice(price);
       const ts = BigInt(Math.floor(Date.now() / 1000));
-      setTx({ phase: "working", label: "Signing price with the testnet demo oracle…" });
+      setTx({ phase: "working", label: "Preparing the demo price…" });
       const sig = await signDemoPrice(priceUnits, ts);
       await submitCheck(order.id, priceUnits, ts, sig);
     } catch (e) { setTx({ phase: "error", label: `Check failed: ${errMsg(e)}` }); }
@@ -61,26 +61,26 @@ export default function Keeper() {
     try {
       const p = JSON.parse(relay) as { orderId: string; price: string; timestamp: string; signature: string };
       if (!p.orderId || !p.price || !p.timestamp || !p.signature)
-        throw new Error('Expected JSON: {"orderId":"1","price":"95","timestamp":"…","signature":"0x…"} (price in whole dollars).');
+        throw new Error('That pasted text is not in the expected format. This is an advanced option — most people should use \'Demo price\' instead.');
       await submitCheck(BigInt(p.orderId), BigInt(p.price), BigInt(p.timestamp), p.signature);
-    } catch (e) { setTx({ phase: "error", label: `Relay failed: ${errMsg(e)}` }); }
+    } catch (e) { setTx({ phase: "error", label: `Could not submit that price: ${errMsg(e)}` }); }
   }
 
   return (
     <div className="view">
-      <Card title="Keeper check"
+      <Card title="Checker (Keeper) — test a price"
         sub="The keeper is the checker: submit the current public price, and Ghostline compares it against the sealed exit level inside the locked box. You never see the level, the amount, or even whether it fired — that silence protects the trader.">
         {loadErr && <p className="err">{loadErr}</p>}
-        {orders === null && !loadErr && <Empty>Loading orders from chain…</Empty>}
-        {orders?.length === 0 && <Empty>No orders on-chain yet. Create one in the Trader view first.</Empty>}
+        {orders === null && !loadErr && <Empty>Loading orders…</Empty>}
+        {orders?.length === 0 && <Empty>No orders yet. Create one in the Trader tab first.</Empty>}
         {orders && orders.length > 0 && (
           <>
             <label className="field">
-              <span>Order</span>
+              <span>Which order to test?</span>
               <select value={selected} onChange={(e) => setSelected(e.target.value)}>
                 {orders.map((o) => (
                   <option key={o.id.toString()} value={o.id.toString()}>
-                    #{o.id.toString()} · owner {shortAddr(o.owner)} · {o.checkCount.toString()} checks
+                    #{o.id.toString()} · owner {shortAddr(o.owner)} · {o.checkCount.toString()} price checks
                     {o.checkCount > 0n ? ` · last $${formatPrice(o.lastPublicPrice)}` : ""}
                   </option>
                 ))}
@@ -88,49 +88,48 @@ export default function Keeper() {
             </label>
             {order && (
               <dl className="meta">
-                <div><dt>Last public price</dt><dd>{order.checkCount > 0n ? `$${formatPrice(order.lastPublicPrice)}` : "never checked"}</dd></div>
-                <div><dt>Checks</dt><dd>{order.checkCount.toString()}</dd></div>
-                <div><dt>Trigger / size / fired?</dt><dd>🔒 encrypted — not visible to keepers</dd></div>
+                <div><dt>Last checked price</dt><dd>{order.checkCount > 0n ? `$${formatPrice(order.lastPublicPrice)}` : "never checked"}</dd></div>
+                <div><dt>Price checks so far</dt><dd>{order.checkCount.toString()}</dd></div>
+                <div><dt>Exit price / amount / fired?</dt><dd>🔒 sealed — the checker cannot see any of it</dd></div>
               </dl>
             )}
             <div className="seg" role="tablist" aria-label="Price source">
-              <button className={mode === "demo" ? "on" : ""} onClick={() => setMode("demo")}>Demo oracle</button>
-              <button className={mode === "relay" ? "on" : ""} onClick={() => setMode("relay")}>Relay signed payload</button>
+              <button className={mode === "demo" ? "on" : ""} onClick={() => setMode("demo")}>Demo price</button>
+              <button className={mode === "relay" ? "on" : ""} onClick={() => setMode("relay")}>Paste a signed price (advanced)</button>
             </div>
             {mode === "demo" ? (
               <>
                 <label className="field">
-                  <span>Oracle price (USD, whole dollars)</span>
+                  <span>Price to test (whole dollars)</span>
                   <input inputMode="decimal" placeholder="e.g. 90" value={price}
                     onChange={(e) => setPrice(e.target.value)} />
                   <small>
-                    Signed in-browser by the testnet mock oracle
+                    Prepared in your browser with the demo price key
                     {demoOracleConfigured()
                       ? <> (<span className="mono">{shortAddr(demoOracleAddress())}</span>)</>
-                      : <> — <strong>not configured yet</strong> in config.ts; use relay mode</>}.
-                    Contract trusts <span className="mono">{shortAddr(ORACLE_SIGNER_ADDRESS)}</span>.
-                    Try prices above and below a trigger: the check tx is identical either way.
+                      : <> — <strong>not set up yet</strong>; use the advanced option</>}.
+                    Try a price above the exit level, then one at it: both checks look identical from outside.
                   </small>
                 </label>
-                <ConnectGate action="submit a keeper check">
+                <ConnectGate action="test a price">
                   <button className="btn primary block" onClick={() => void demoCheck()}
                     disabled={!order || tx.phase === "working" || tx.phase === "pending"}>
-                    Sign &amp; submit check
+                    Test this price
                   </button>
                 </ConnectGate>
               </>
             ) : (
               <>
                 <label className="field">
-                  <span>Signed payload (JSON)</span>
+                  <span>Pasted signed price (advanced)</span>
                   <textarea rows={4} value={relay} onChange={(e) => setRelay(e.target.value)}
                     placeholder='{"orderId":"1","price":"95","timestamp":"1735689600","signature":"0x…"}' />
-                  <small>Relay a price signed elsewhere by the oracle key. Price is a plain uint64 in whole dollars; timestamp must be fresh (≤300s old) and after the order's last check.</small>
+                  <small>For developers: paste a price signed elsewhere. It must be fresh (under 5 minutes old) and newer than the order's last check.</small>
                 </label>
-                <ConnectGate action="relay a keeper check">
+                <ConnectGate action="submit this price">
                   <button className="btn primary block" onClick={() => void relayCheck()}
                     disabled={tx.phase === "working" || tx.phase === "pending"}>
-                    Relay check
+                    Submit this price
                   </button>
                 </ConnectGate>
               </>
@@ -138,13 +137,13 @@ export default function Keeper() {
             <TxStatus tx={tx} />
           </>
         )}
-        <button className="btn ghost" onClick={() => void refresh()}>Refresh orders</button>
+        <button className="btn ghost" onClick={() => void refresh()}>Refresh</button>
       </Card>
-      <Card title="Why keepers can't front-run this">
+      <Card title="Why the checker can't cheat you">
         <ul className="bullets">
-          <li>The trigger comparison is an FHE operation on ciphertext — there is no plaintext to leak or snipe.</li>
-          <li>Every check runs the same confidential transfer (encrypted 0 or encrypted size), so fire and no-fire checks are indistinguishable.</li>
-          <li>Payout goes only to the order owner, in encrypted form. A malicious keeper can at most submit a price the oracle actually signed.</li>
+          <li>The comparison happens inside the locked box — your exit level is never opened, so there is nothing to leak or hunt.</li>
+          <li>Every check pays a sealed amount — either 0 or your full amount — so a fired check and a quiet check look identical.</li>
+          <li>The money only ever pays back to the order owner, sealed. The worst a bad checker can do is trigger your exit early — they can never take it.</li>
         </ul>
       </Card>
     </div>

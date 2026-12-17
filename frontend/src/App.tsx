@@ -27,6 +27,15 @@ function Shell() {
     window.scrollTo({ top: 0 });
   }, [view]);
 
+  useEffect(() => {
+    const onHash = () => {
+      const h = window.location.hash.replace("#", "") as View;
+      if (VIEWS.some((v) => v.id === h)) setView(h);
+    };
+    window.addEventListener("hashchange", onHash);
+    return () => window.removeEventListener("hashchange", onHash);
+  }, []);
+
   return (
     <div className="app">
       <header className="topbar">
@@ -34,7 +43,7 @@ function Shell() {
           <span className="logo" aria-hidden>⌖</span>
           <div>
             <strong>Ghostline</strong>
-            <small>The stop-loss no one can hunt · Zama FHE</small>
+            <small>The stop-loss no one can hunt · practice demo, fake money</small>
           </div>
         </div>
         <div className="walletbox">
@@ -71,7 +80,7 @@ function Shell() {
       </main>
 
       <footer>
-        Testnet demo · {CHAIN.name} (chain {CHAIN.id}) · encrypted levels, public metadata · no real funds
+        Practice demo on {CHAIN.name} · your exit level stays secret · no real money
       </footer>
 
       <nav className="bottomnav" aria-label="Views">

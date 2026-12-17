@@ -9,9 +9,9 @@ import {
 
 const KIND_LABEL: Record<ChainEvent["kind"], string> = {
   created: "Order created",
-  checked: "Keeper check",
+  checked: "Price checked",
   cancelled: "Order cancelled",
-  revealed: "Fired bit revealed",
+  revealed: "Owner proved it fired",
 };
 
 export default function Observer() {
@@ -41,58 +41,58 @@ export default function Observer() {
 
   return (
     <div className="view">
-      <Card title="Observer view — live public data"
-        sub="Everything below is read straight from BSC testnet RPC logs and public views. No wallet needed. This is all anyone watching the chain can see.">
+      <Card title="Watcher (Observer) — what everyone can see"
+        sub="No wallet needed. This page shows exactly what a stranger watching the practice network can see about every order — and what stays sealed.">
         <div className="sees">
           <div className="sees-col yes">
-            <h3>Observer sees</h3>
+            <h3>A watcher sees</h3>
             <ul>
-              <li>Owner &amp; keeper addresses</li>
-              <li>Order timing, expiry, check count</li>
-              <li>Public oracle price per check</li>
-              <li>Ciphertext handles (opaque refs)</li>
+              <li>Wallet addresses (owner + checker)</li>
+              <li>When orders were made, when they expire, how many price checks</li>
+              <li>The public price used in each check</li>
+              <li>Locked boxes — labels only, never the contents</li>
             </ul>
           </div>
           <div className="sees-col no">
-            <h3>Observer cannot see</h3>
+            <h3>A watcher cannot see</h3>
             <ul>
-              <li>Trigger price 🔒</li>
-              <li>Order size 🔒</li>
+              <li>Exit price 🔒</li>
+              <li>Amount 🔒</li>
               <li>Stop-loss vs take-profit 🔒</li>
               <li>Whether it fired, or payout 🔒</li>
             </ul>
           </div>
         </div>
         <p className="hint">
-          Contract <a href={explorerAddress(TRIGGER_ADDRESS)} target="_blank" rel="noreferrer" className="mono">{shortAddr(TRIGGER_ADDRESS)} ↗</a>
-          {" · "}Token <a href={explorerAddress(TOKEN_ADDRESS)} target="_blank" rel="noreferrer" className="mono">{shortAddr(TOKEN_ADDRESS)} ↗</a>
+          Ghostline contract <a href={explorerAddress(TRIGGER_ADDRESS)} target="_blank" rel="noreferrer" className="mono">{shortAddr(TRIGGER_ADDRESS)} ↗</a>
+          {" · "}Private money <a href={explorerAddress(TOKEN_ADDRESS)} target="_blank" rel="noreferrer" className="mono">{shortAddr(TOKEN_ADDRESS)} ↗</a>
           {updated && <> · updated {updated.toLocaleTimeString()}</>}
         </p>
         <button className="btn ghost" onClick={() => void refresh()}>Refresh now</button>
         {err && <p className="err">{err}</p>}
       </Card>
 
-      <Card title="Orders (public metadata)">
-        {orders === null && !err && <Empty>Reading chain…</Empty>}
-        {orders?.length === 0 && <Empty>No orders yet on this contract.</Empty>}
+      <Card title="Orders — public view">
+        {orders === null && !err && <Empty>Loading orders…</Empty>}
+        {orders?.length === 0 && <Empty>No orders yet.</Empty>}
         {orders?.map((o) => {
           const h = handles[o.id.toString()];
           return (
             <article className="order" key={o.id.toString()}>
               <header>
                 <strong>Order #{o.id.toString()}</strong>
-                <span className="badge">{o.firedRevealed ? "fired · revealed by owner" : "fired? 🔒"}</span>
+                <span className="badge">{o.firedRevealed ? "fired · proven by owner" : "fired? 🔒 nobody can tell"}</span>
               </header>
               <dl>
                 <div><dt>Owner</dt><dd className="mono">{shortAddr(o.owner)}</dd></div>
-                <div><dt>Checks</dt><dd>{o.checkCount.toString()}</dd></div>
-                <div><dt>Last public price</dt><dd>{o.checkCount > 0n ? `$${formatPrice(o.lastPublicPrice)}` : "—"}</dd></div>
-                <div><dt>Expiry</dt><dd>{o.expiry ? new Date(Number(o.expiry) * 1000).toLocaleString() : "—"}</dd></div>
+                <div><dt>Price checks</dt><dd>{o.checkCount.toString()}</dd></div>
+                <div><dt>Last checked price</dt><dd>{o.checkCount > 0n ? `$${formatPrice(o.lastPublicPrice)}` : "—"}</dd></div>
+                <div><dt>Expires</dt><dd>{o.expiry ? new Date(Number(o.expiry) * 1000).toLocaleString() : "—"}</dd></div>
                 {h && <>
-                  <div><dt>Trigger handle</dt><dd className="mono">{shortHandle(h.trigger)}</dd></div>
-                  <div><dt>Size handle</dt><dd className="mono">{shortHandle(h.size)}</dd></div>
-                  <div><dt>Active handle</dt><dd className="mono">{shortHandle(h.active)}</dd></div>
-                  <div><dt>Ever-fired handle</dt><dd className="mono">{shortHandle(h.everFired)}</dd></div>
+                  <div><dt>Exit price box</dt><dd className="mono">{shortHandle(h.trigger)}</dd></div>
+                  <div><dt>Amount box</dt><dd className="mono">{shortHandle(h.size)}</dd></div>
+                  <div><dt>Still-active box</dt><dd className="mono">{shortHandle(h.active)}</dd></div>
+                  <div><dt>Fired-or-not box</dt><dd className="mono">{shortHandle(h.everFired)}</dd></div>
                 </>}
               </dl>
             </article>
@@ -100,16 +100,16 @@ export default function Observer() {
         })}
       </Card>
 
-      <Card title="Recent events">
-        {events === null && !err && <Empty>Scanning logs…</Empty>}
-        {events?.length === 0 && <Empty>No events in the scanned window.</Empty>}
+      <Card title="Recent activity">
+        {events === null && !err && <Empty>Loading activity…</Empty>}
+        {events?.length === 0 && <Empty>No recent activity.</Empty>}
         <ul className="events">
           {events?.map((e, i) => (
             <li key={`${e.txHash}-${i}`}>
               <div>
                 <strong>{KIND_LABEL[e.kind]}</strong> · order #{e.orderId.toString()}
                 {e.kind === "checked" && e.publicPrice != null &&
-                  <> · public price ${formatPrice(e.publicPrice)} · check #{e.checkCount?.toString()}</>}
+                  <> · checked at ${formatPrice(e.publicPrice)} · check #{e.checkCount?.toString()}</>}
                 {e.kind === "revealed" && <> · fired = {String(e.fired)}</>}
                 {e.actor && <> · <span className="mono">{shortAddr(e.actor)}</span></>}
               </div>
@@ -119,7 +119,7 @@ export default function Observer() {
             </li>
           ))}
         </ul>
-        <p className="hint">Fire and no-fire checks emit the same event shape and run the same confidential transfer — the log gives nothing away.</p>
+        <p className="hint">A check that fires and a check that does nothing leave the exact same trace here — the activity log gives nothing away.</p>
       </Card>
     </div>
   );

@@ -62,43 +62,72 @@ export interface EncryptedInput {
   inputProof: `0x${string}`;
 }
 
-async function encryptUint64(
-  value: bigint,
-  userAddress: Address,
-): Promise<EncryptedInput> {
-  const fhevm = await getFhevmClient();
-  const r = await fhevm.encryptValue({
-    value: { type: "euint64", value },
-    contractAddress: TRIGGER_ADDRESS,
-    userAddress,
-  });
-  return {
-    encryptedValue: r.encryptedValue as `0x${string}`,
-    inputProof: r.inputProof as `0x${string}`,
-  };
+export type EncryptStage = "keys" | "sealing";
+
+/**
+ * Start loading the SDK + WASM + FHE keys in the background (Trader mount),
+ * so tapping "Encrypt & create" doesn't pay the full cold-start. Measured
+ * 2026-12-17: client ready alone took ~12s; first proof also fetches the
+ * ~4.6MB CRS from the relayer.
+ */
+export function warmFhevm(): void {
+  void getFhevmClient().catch(() => { /* surfaced for real on encrypt */ });
 }
 
-/** Encrypt trigger + size + direction for createOrder (browser-side). */
+const ENCRYPT_TIMEOUT_MS = 120_000;
+
+function withTimeout<T>(p: Promise<T>, ms: number, what: string): Promise<T> {
+  return Promise.race([
+    p,
+    new Promise<never>((_, reject) =>
+      setTimeout(
+        () => reject(new Error(
+          `${what} timed out after ${Math.round(ms / 1000)}s — the Zama relayer ` +
+          `did not answer. Nothing was sent and no money moved. Check your ` +
+          `connection and tap Retry.`,
+        )),
+        ms,
+      ),
+    ),
+  ]);
+}
+
+/**
+ * Encrypt trigger + size + direction for createOrder (browser-side).
+ *
+ * ONE batched encryptValues request with a single shared input proof
+ * (verified on-chain by simulation 2026-12-17: same proof passed for all
+ * three handles). The old code made 3 sequential encryptValue requests;
+ * each relayer proof takes ~19s, so users stared at a spinner for ~72s+
+ * before the wallet even opened. Batched: one proof, ~20s warm.
+ */
 export async function encryptOrderInputs(
   triggerPrice: bigint,
   size: bigint,
   direction: Direction,
   userAddress: Address,
+  onStage?: (stage: EncryptStage) => void,
 ): Promise<{ trigger: EncryptedInput; size: EncryptedInput; direction: EncryptedInput }> {
-  // Sequential: relayer input-proof requests are heavy; parallel bursts
-  // rate-limit. Direction encoding lives in abi.ts encodeDirection().
-  const trigger = await encryptUint64(triggerPrice, userAddress);
-  const sizeEnc = await encryptUint64(size, userAddress);
-  const fhevm = await getFhevmClient();
-  const dirRaw = await fhevm.encryptValue({
-    value: { type: "ebool", value: encodeDirection(direction) },
-    contractAddress: TRIGGER_ADDRESS,
-    userAddress,
-  });
-  const directionEnc: EncryptedInput = {
-    encryptedValue: dirRaw.encryptedValue as `0x${string}`,
-    inputProof: dirRaw.inputProof as `0x${string}`,
-  };
+  onStage?.("keys");
+  const fhevm = await withTimeout(getFhevmClient(), ENCRYPT_TIMEOUT_MS, "Loading encryption keys");
+  onStage?.("sealing");
+  const r: any = await withTimeout(
+    fhevm.encryptValues({
+      values: [
+        { type: "euint64", value: triggerPrice },
+        { type: "euint64", value: size },
+        { type: "ebool", value: encodeDirection(direction) },
+      ],
+      contractAddress: TRIGGER_ADDRESS,
+      userAddress,
+    }),
+    ENCRYPT_TIMEOUT_MS,
+    "Sealing your order",
+  );
+  const proof = r.inputProof as `0x${string}`;
+  const [trigger, sizeEnc, directionEnc] = (r.encryptedValues as string[]).map(
+    (encryptedValue) => ({ encryptedValue: encryptedValue as `0x${string}`, inputProof: proof }),
+  );
   return { trigger, size: sizeEnc, direction: directionEnc };
 }
 

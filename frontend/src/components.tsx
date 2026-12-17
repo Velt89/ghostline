@@ -74,7 +74,7 @@ export function Empty({ children }: { children: ReactNode }) {
 export function ConnectGate({ children, action }: { children: ReactNode; action: string }) {
   const w = useWallet();
   if (!w.hasWallet)
-    return <Empty>No injected wallet detected. Install MetaMask (or open in a wallet browser) to {action}. Observer and Guide work without a wallet.</Empty>;
+    return <Empty>No wallet app found. Install MetaMask (or open this page inside a wallet app) to {action}. The Observer and Guide tabs work without a wallet.</Empty>;
   if (!w.account)
     return (
       <div className="gate">
@@ -88,8 +88,8 @@ export function ConnectGate({ children, action }: { children: ReactNode; action:
   if (!w.onRightChain)
     return (
       <div className="gate">
-        <p>Wrong network (chain {w.chainId ?? "?"}). Ghostline runs on BSC testnet (97).</p>
-        <button className="btn primary" onClick={() => void w.switchChain()}>Switch to BSC testnet</button>
+        <p>Your wallet is on the wrong network. Ghostline uses the BSC practice network (testnet).</p>
+        <button className="btn primary" onClick={() => void w.switchChain()}>Switch to the practice network</button>
         {w.error && <p className="err">{w.error}</p>}
       </div>
     );
